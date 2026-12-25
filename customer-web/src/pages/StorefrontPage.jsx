@@ -229,7 +229,7 @@ function App() {
         <button className={activeTab === 'shop' ? 'nav-link active' : 'nav-link'} onClick={() => setActiveTab('shop')}>Shop all</button>
         <button className="nav-link" onClick={() => { setActiveTab('shop'); setCategoryId('') }}>New arrivals <span className="new-dot" /></button>
         <button className="nav-link" onClick={() => document.querySelector('.promise-section')?.scrollIntoView({ behavior: 'smooth' })}>Our story</button>
-        {['ADMIN', 'EMPLOYEE'].includes(role) && <button className={activeTab === 'staff' ? 'nav-link active' : 'nav-link'} onClick={() => setActiveTab('staff')}>Staff studio</button>}
+        {['ADMIN', 'EMPLOYEE'].includes(role) && <button className={activeTab === 'staff' ? 'nav-link active' : 'nav-link'} onClick={() => { window.location.assign('/admin') }}>Staff studio</button>}
       </nav>
       <div className="header-actions">
         <label className="search-box"><Icon name="search" /><input aria-label="Search sneakers" placeholder="Find your pair" value={search} onChange={e => { setSearch(e.target.value); setActiveTab('shop') }} /></label>

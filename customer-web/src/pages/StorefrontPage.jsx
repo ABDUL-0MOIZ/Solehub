@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import AdminDashboard from '../features/admin/AdminDashboard.jsx'
 import { apiRequest as api, normalizeToken } from '../services/api.js'
 
 const WAREHOUSE = 'KHI-01'

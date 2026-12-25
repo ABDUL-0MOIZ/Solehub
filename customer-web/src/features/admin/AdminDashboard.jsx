@@ -1,42 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-
-const API = import.meta.env.VITE_API_BASE_URL || ''
-async function request(path, { token, ...options } = {}) {
-  const cleanToken = String(token || '')
-    .replace(/^Bearer\\s+/i, '')
-    .replace(/^JWT Token:\\s*/i, '')
-    .replace(/^["']|["']$/g, '')
-    .trim()
-
-  if (!cleanToken) {
-    const error = new Error('Your admin session is missing. Please sign in again.')
-    error.status = 401
-    throw error
-  }
-
-  const headers = new Headers(options.headers || {})
-  headers.set('Authorization', `Bearer ${cleanToken}`)
-  if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json')
-
-  const response = await fetch(`${API}${path}`, { ...options, headers })
-  const text = await response.text()
-  let data = text
-  try { data = text ? JSON.parse(text) : null } catch { /* keep plain text */ }
-
-  if (!response.ok) {
-    const serverMessage = typeof data === 'string' ? data : data?.detail || data?.message || data?.error
-    const message = response.status === 401
-      ? 'Your session has expired or the access token is no longer valid. Please sign in again.'
-      : response.status === 403
-        ? 'Your account does not have permission for this action. Ask an administrator to check your role.'
-        : serverMessage || `Request failed (${response.status})`
-    const error = new Error(String(message).replace(/^JWT Token:\\s*/i, ''))
-    error.status = response.status
-    throw error
-  }
-
-  return data
-}
+import { apiRequest as request } from '../../services/api.js'
 
 export default function AdminDashboard({ token, role, showToast, onSessionExpired }) {
   const [tab, setTab] = useState('catalog')

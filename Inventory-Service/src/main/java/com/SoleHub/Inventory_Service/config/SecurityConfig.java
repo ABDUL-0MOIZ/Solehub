@@ -21,6 +21,16 @@ public class SecurityConfig {
         return http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+
+                        // These endpoints authenticate trusted backend callers using
+                        // X-Internal-Service-Token in InventoryController. Do not require
+                        // a user JWT before the controller can validate that service token.
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/inventory/stock/*/reservations",
+                                "/api/v1/inventory/reservations/*/release",
+                                "/api/v1/inventory/reservations/*/commit")
+                        .permitAll()
+
                         .requestMatchers(HttpMethod.POST, "/api/v1/inventory/stock")
                         .hasAnyAuthority("ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/inventory/stock/*/adjustments")

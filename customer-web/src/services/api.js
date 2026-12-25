@@ -2,8 +2,8 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
 export function normalizeToken(value) {
   return String(value || '')
-    .replace(/^Bearer\\s+/i, '')
-    .replace(/^JWT Token:\\s*/i, '')
+    .replace(/^Bearer\s+/i, '')
+    .replace(/^JWT Token:\s*/i, '')
     .replace(/^['\"]|['\"]$/g, '')
     .trim()
 }
@@ -37,7 +37,7 @@ export async function apiRequest(path, { token, ...options } = {}) {
       : response.status === 403
         ? 'Your account does not have permission to perform this action.'
         : serverMessage || `Request failed (${response.status}).`
-    const error = new Error(String(message).replace(/^JWT Token:\\s*/i, ''))
+    const error = new Error(String(message).replace(/^JWT Token:\s*/i, ''))
     error.status = response.status
     throw error
   }

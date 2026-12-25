@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: admin-service
+  config:
+    import: optional:file:./.env[.properties],optional:file:../.env[.properties],optional:configserver:${CONFIG_SERVER_URL:http://localhost:8889}
+  datasource:
+    url: ${ADMIN_DB_URL:jdbc:postgresql://localhost:5432/solehub_admin}
+    username: ${POSTGRES_USER:solehub}
+    password: ${POSTGRES_PASSWORD:change-me}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: ${JWT_PUBLIC_KEY_LOCATION:file:./public.pem}
+server:
+  port: 8086
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

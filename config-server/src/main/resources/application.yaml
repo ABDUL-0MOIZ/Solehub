@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:C:\Users\j\Desktop\SoleHube-config
+server:
+  port: 8889
+

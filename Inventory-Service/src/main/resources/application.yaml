@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: inventory-service
+  config:
+    import:
+      - "optional:file:.env[.properties]"
+      - "optional:file:../.env[.properties]"
+      - "optional:configserver:http://localhost:8889"

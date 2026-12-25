@@ -3,12 +3,14 @@ spring:
     name: config-server
   profiles:
     active: native
-
   cloud:
     config:
       server:
         native:
-          search-locations: file:C:\Users\j\Desktop\SoleHube-config
+          # Set CONFIG_REPO_PATH to the absolute path of the cloned Solehub-config repo.
+          # Example (Windows): file:C:/work/Solehub-config
+          # Example (Linux/macOS): file:/home/user/work/Solehub-config
+          search-locations: ${CONFIG_REPO_PATH:file:../Solehub-config}
+
 server:
   port: 8889
-

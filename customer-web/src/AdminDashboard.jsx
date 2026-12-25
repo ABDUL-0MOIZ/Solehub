@@ -2,18 +2,43 @@ import { useCallback, useEffect, useState } from 'react'
 
 const API = import.meta.env.VITE_API_BASE_URL || ''
 async function request(path, { token, ...options } = {}) {
+  const cleanToken = String(token || '')
+    .replace(/^Bearer\\s+/i, '')
+    .replace(/^JWT Token:\\s*/i, '')
+    .replace(/^["']|["']$/g, '')
+    .trim()
+
+  if (!cleanToken) {
+    const error = new Error('Your admin session is missing. Please sign in again.')
+    error.status = 401
+    throw error
+  }
+
   const headers = new Headers(options.headers || {})
-  headers.set('Authorization', `Bearer ${token}`)
+  headers.set('Authorization', `Bearer ${cleanToken}`)
   if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json')
+
   const response = await fetch(`${API}${path}`, { ...options, headers })
   const text = await response.text()
   let data = text
   try { data = text ? JSON.parse(text) : null } catch { /* keep plain text */ }
-  if (!response.ok) throw new Error(typeof data === 'string' ? data : data?.detail || data?.message || `Request failed (${response.status})`)
+
+  if (!response.ok) {
+    const serverMessage = typeof data === 'string' ? data : data?.detail || data?.message || data?.error
+    const message = response.status === 401
+      ? 'Your session has expired or the access token is no longer valid. Please sign in again.'
+      : response.status === 403
+        ? 'Your account does not have permission for this action. Ask an administrator to check your role.'
+        : serverMessage || `Request failed (${response.status})`
+    const error = new Error(String(message).replace(/^JWT Token:\\s*/i, ''))
+    error.status = response.status
+    throw error
+  }
+
   return data
 }
 
-export default function AdminDashboard({ token, role, showToast }) {
+export default function AdminDashboard({ token, role, showToast, onSessionExpired }) {
   const [tab, setTab] = useState('catalog')
   const [loading, setLoading] = useState(true)
   const [products, setProducts] = useState([])
@@ -42,9 +67,9 @@ export default function AdminDashboard({ token, role, showToast }) {
       setCategories(categoryRows || [])
       setBrands(brandRows || [])
       if (role === 'ADMIN') setUsers(await request('/api/v1/admin/users', { token }))
-    } catch (error) { showToast(error.message || 'Could not load staff data.', 'error') }
+    } catch (error) { if (error.status === 401) onSessionExpired?.(); showToast(error.message || 'Could not load staff data.', 'error') }
     finally { setLoading(false) }
-  }, [role, showToast, token])
+  }, [onSessionExpired, role, showToast, token])
 
   useEffect(() => { load() }, [load])
   useEffect(() => {
@@ -55,7 +80,7 @@ export default function AdminDashboard({ token, role, showToast }) {
   const run = async (action, success) => {
     setBusy(true)
     try { await action(); showToast(success); await load() }
-    catch (error) { showToast(error.message || 'That change could not be saved.', 'error') }
+    catch (error) { if (error.status === 401) onSessionExpired?.(); showToast(error.message || 'That change could not be saved.', 'error') }
     finally { setBusy(false) }
   }
 

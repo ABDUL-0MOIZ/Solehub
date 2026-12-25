@@ -8,11 +8,15 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 @Service
 public class jwtService {
+    @Value("${security.jwt.access-token-ttl-minutes:60}")
+    private long accessTokenTtlMinutes;
+
     private final JwtEncoder jwtEncoder;
     private final JwtDecoder jwtDecoder;
 
@@ -25,7 +29,7 @@ public class jwtService {
         Instant now=Instant.now();
         String role=userDetails.getAuthorities().stream().findFirst().map(GrantedAuthority::getAuthority).orElse("ROLE_USER");
         JwtClaimsSet claimsSet=JwtClaimsSet.builder().issuer("SoleHube-Auth").subject(userDetails.getUsername()).issuedAt(now)
-                .expiresAt(now.plus(15, ChronoUnit.MINUTES)).claim("role",role).build();
+                .expiresAt(now.plus(accessTokenTtlMinutes, ChronoUnit.MINUTES)).claim("role",role).build();
         return jwtEncoder.encode(JwtEncoderParameters.from(claimsSet)).getTokenValue();
     }
     public boolean isValid(String token,UserDetails userDetails){

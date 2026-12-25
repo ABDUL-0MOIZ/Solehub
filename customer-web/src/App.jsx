@@ -102,7 +102,12 @@ function AuthDialog({ onClose, onAuthenticated, showToast }) {
 }
 
 function App() {
-  const [token, setToken] = useState(() => localStorage.getItem('solehub_token') || '')
+  const [token, setToken] = useState(() => {
+    const stored = localStorage.getItem('solehub_token') || ''
+    const clean = stored.replace(/^Bearer\\s+/i, '').replace(/^JWT Token:\\s*/i, '').replace(/^["']|["']$/g, '').trim()
+    if (clean !== stored) localStorage.setItem('solehub_token', clean)
+    return clean
+  })
   const [email, setEmail] = useState(() => localStorage.getItem('solehub_email') || '')
   const role = jwtClaim(token, 'role')
   const [products, setProducts] = useState([])
@@ -291,7 +296,14 @@ function App() {
         </section>
 
         <section className="promise-section"><div className="promise-title"><span className="eyebrow dark-eyebrow">THE SOLEHUB PROMISE</span><h2>Good from<br />the <em>ground up.</em></h2></div><div className="promise-grid"><article><span>01</span><h3>All-day, all ways.</h3><p>Comfort built into every step, from the first coffee to the last call.</p></article><article><span>02</span><h3>Thoughtfully made.</h3><p>Considered materials, careful details, and fewer things done better.</p></article><article><span>03</span><h3>Here when you need us.</h3><p>Real people, easy returns, and a little help finding the right fit.</p></article></div></section>
-      </> : activeTab === 'account' ? <AccountPage email={email} orders={orders} payments={payments} busy={!token} onShop={() => setActiveTab('shop')} /> : <AdminDashboard token={token} role={role} showToast={showToast} />}
+      </> : activeTab === 'account' ? <AccountPage email={email} orders={orders} payments={payments} busy={!token} onShop={() => setActiveTab('shop')} /> : <AdminDashboard token={token} role={role} showToast={showToast} onSessionExpired={() => {
+        localStorage.removeItem('solehub_token')
+        localStorage.removeItem('solehub_email')
+        setToken('')
+        setEmail('')
+        setActiveTab('shop')
+        setAuthOpen(true)
+      }} />}
     </main>
 
     <footer className="site-footer"><div className="footer-top"><a className="wordmark footer-wordmark" href="#top">sole<span>hub</span><i>.</i></a><p>A better everyday starts at your feet.</p><button className="footer-shop" onClick={() => { setActiveTab('shop'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Back to the shop <Icon name="arrow" /></button></div><div className="footer-bottom"><span>© 2026 SOLEHUB. TAKE THE LONG WAY HOME.</span><span>MADE FOR EVERYWHERE.</span></div></footer>

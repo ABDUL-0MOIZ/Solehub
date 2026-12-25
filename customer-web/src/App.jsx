@@ -1,27 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import AdminDashboard from './AdminDashboard.jsx'
+import AdminDashboard from './features/admin/AdminDashboard.jsx'
+import { apiRequest as api, normalizeToken } from './services/api.js'
 
-const API = import.meta.env.VITE_API_BASE_URL || ''
 const WAREHOUSE = 'KHI-01'
-
-function readJson(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback }
-}
-
-async function api(path, { token, ...options } = {}) {
-  const headers = new Headers(options.headers || {})
-  if (token) headers.set('Authorization', `Bearer ${token}`)
-  if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json')
-  const response = await fetch(`${API}${path}`, { ...options, headers })
-  const text = await response.text()
-  let data = text
-  try { data = text ? JSON.parse(text) : null } catch { /* plain text response */ }
-  if (!response.ok) {
-    const message = typeof data === 'string' ? data : data?.detail || data?.message || data?.error || `Request failed (${response.status})`
-    throw new Error(message.replace(/^JWT Token:\s*/i, ''))
-  }
-  return data
-}
 
 function Icon({ name, size = 20 }) {
   const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
@@ -104,7 +85,7 @@ function AuthDialog({ onClose, onAuthenticated, showToast }) {
 function App() {
   const [token, setToken] = useState(() => {
     const stored = localStorage.getItem('solehub_token') || ''
-    const clean = stored.replace(/^Bearer\\s+/i, '').replace(/^JWT Token:\\s*/i, '').replace(/^["']|["']$/g, '').trim()
+    const clean = normalizeToken(stored)
     if (clean !== stored) localStorage.setItem('solehub_token', clean)
     return clean
   })
